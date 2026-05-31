@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Petro Works - Tech & Développement</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg: #0a0a0f; --bg2: #111118; --bg3: #1a1a25; --card: #13131e;
+            --border: #1e1e30; --text: #e8e8f0; --text2: #8888aa;
+            --accent: #6c5ce7; --accent2: #a29bfe; --accent3: #fd79a8;
+            --gradient: linear-gradient(135deg, #6c5ce7, #a29bfe);
+            --radius: 16px; --radius-sm: 10px; --success: #00b894; --danger: #e17055;
+        }
+        html { scroll-behavior: smooth; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; overflow-x: hidden; }
+        ::selection { background: var(--accent); color: #fff; }
+        a { text-decoration: none; color: inherit; }
+        img { max-width: 100%; display: block; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+        .section-padding { padding: 100px 0; }
+        .section-tag { display: inline-block; font-size: 13px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: var(--accent2); margin-bottom: 16px; position: relative; }
+        .section-tag::after { content: ''; display: block; width: 40px; height: 2px; background: var(--gradient); margin-top: 8px; border-radius: 2px; }
+        .section-title { font-size: clamp(32px, 5vw, 52px); font-weight: 800; line-height: 1.15; margin-bottom: 20px; }
+        .section-title span { background: var(--gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .section-desc { font-size: 18px; color: var(--text2); max-width: 600px; line-height: 1.7; }
+        .btn { display: inline-flex; align-items: center; gap: 10px; padding: 14px 32px; border-radius: 50px; font-weight: 600; font-size: 15px; border: none; cursor: pointer; transition: all 0.3s ease; }
+        .btn-primary { background: var(--gradient); color: #fff; box-shadow: 0 4px 20px rgba(108,92,231,0.3); }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(108,92,231,0.45); }
+        .btn-outline { background: transparent; color: var(--text); border: 1.5px solid var(--border); }
+        .btn-outline:hover { border-color: var(--accent); color: var(--accent2); transform: translateY(-2px); }
+        .btn-discord { background: #5865F2; color: #fff; }
+        .btn-discord:hover { background: #4752c4; transform: translateY(-2px); }
+        .btn-success { background: var(--success); color: #fff; }
+        .btn-success:hover { transform: translateY(-2px); }
+
+        .navbar { position: fixed; top: 0; left: 0; right: 0; z-index: 1000; padding: 20px 0; transition: all 0.4s ease; }
+        .navbar.scrolled { background: rgba(10,10,15,0.85); backdrop-filter: blur(20px); border-bottom: 1px solid var(--border); padding: 12px 0; }
+        .navbar .container { display: flex; align-items: center; justify-content: space-between; }
+        .logo { display: flex; align-items: center; gap: 12px; font-size: 22px; font-weight: 800; cursor: pointer; user-select: none; }
+        .logo-icon { width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 900; color: #fff; flex-shrink: 0; transition: transform 0.3s ease; overflow: hidden; background: var(--gradient); }
+        .logo-icon img { width: 100%; height: 100%; object-fit: cover; border-radius: 12px; }
+        .logo-icon .fallback { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+        .logo:hover .logo-icon { transform: scale(1.05) rotate(-5deg); }
+        .logo-text { background: var(--gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .nav-links { display: flex; align-items: center; gap: 32px; list-style: none; }
+        .nav-links a { font-size: 14px; font-weight: 500; color: var(--text2); transition: color 0.3s ease; position: relative; }
+        .nav-links a::after { content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 2px; background: var(--gradient); transition: width 0.3s ease; border-radius: 2px; }
+        .nav-links a:hover { color: var(--text); }
+        .nav-links a:hover::after { width: 100%; }
+        .nav-toggle { display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 5px; z-index: 1001; background: none; border: none; }
+        .nav-toggle span { display: block; width: 28px; height: 2.5px; background: var(--text); border-radius: 2px; transition: all 0.3s ease; }
+        .nav-toggle.active span:nth-child(1) { transform: rotate(45deg) translate(5px,5px); }
+        .nav-toggle.active span:nth-child(2) { opacity: 0; }
+        .nav-toggle.active span:nth-child(3) { transform: rotate(-45deg) translate(5px,-5px); }
+
+        .hero { min-height: 100vh; display: flex; align-items: center; position: relative; overflow: hidden; padding-top: 80px; }
+        .hero-bg { position: absolute; inset: 0; z-index: 0; }
+        .hero-bg .orb { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.3; animation: orbFloat 20s ease-in-out infinite; }
+        .hero-bg .orb:nth-child(1) { width: 500px; height: 500px; background: var(--accent); top: -10%; right: -10%; animation-delay: 0s; }
+        .hero-bg .orb:nth-child(2) { width: 400px; height: 400px; background: var(--accent3); bottom: -10%; left: -5%; animation-delay: -7s; }
+        .hero-bg .orb:nth-child(3) { width: 300px; height: 300px; background: #00cec9; top: 50%; left: 50%; animation-delay: -14s; }
+        @keyframes orbFloat { 0%,100%{transform:translate(0,0)scale(1)}25%{transform:translate(50px,-30px)scale(1.1)}50%{transform:translate(-20px,40px)scale(0.9)}75%{transform:translate(30px,20px)scale(1.05)} }
+        .hero-grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(108,92,231,0.03)1px,transparent 1px),linear-gradient(90deg,rgba(108,92,231,0.03)1px,transparent 1px); background-size: 60px 60px; z-index: 0; }
+        .hero .container { position: relative; z-index: 1; }
+        .hero-content { max-width: 750px; }
+        .hero-badge { display: inline-flex; align-items: center; gap: 8px; padding: 8px 20px; background: rgba(108,92,231,0.1); border: 1px solid rgba(108,92,231,0.2); border-radius: 50px; font-size: 13px; font-weight: 500; color: var(--accent2); margin-bottom: 28px; animation: fadeInUp 0.8s ease; }
+        .hero-badge .dot { width: 8px; height: 8px; background: #00e676; border-radius: 50%; animation: pulse 2s ease-in-out infinite; }
+        @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.5;transform:scale(0.8)} }
+        .hero-title { font-size: clamp(40px,8vw,80px); font-weight: 900; line-height: 1.05; letter-spacing: -2px; margin-bottom: 24px; animation: fadeInUp 0.8s ease 0.1s both; }
+        .hero-title .gradient-text { background: var(--gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .hero-title .outline-text { -webkit-text-stroke: 1.5px var(--text); -webkit-text-fill-color: transparent; }
+        .hero-desc { font-size: 18px; color: var(--text2); line-height: 1.8; max-width: 580px; margin-bottom: 36px; animation: fadeInUp 0.8s ease 0.2s both; }
+        .hero-buttons { display: flex; gap: 16px; flex-wrap: wrap; animation: fadeInUp 0.8s ease 0.3s both; }
+        .hero-scroll { position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; color: var(--text2); font-size: 12px; font-weight: 500; animation: fadeIn 1s ease 1s both; }
+        .hero-scroll .mouse { width: 24px; height: 38px; border: 2px solid var(--text2); border-radius: 12px; position: relative; }
+        .hero-scroll .mouse::before { content: ''; position: absolute; top: 6px; left: 50%; transform: translateX(-50%); width: 4px; height: 8px; background: var(--accent); border-radius: 2px; animation: scrollWheel 2s ease-in-out infinite; }
+        @keyframes scrollWheel { 0%{opacity:1;transform:translateX(-50%)translateY(0)}100%{opacity:0;transform:translateX(-50%)translateY(16px)} }
+
+        .services { background: var(--bg2); }
+        .services-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(300px,1fr)); gap: 24px; margin-top: 60px; }
+        .service-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 36px 32px; transition: all 0.4s ease; position: relative; overflow: hidden; opacity: 0; transform: translateY(40px); }
+        .service-card.visible { opacity: 1; transform: translateY(0); }
+        .service-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--gradient); transform: scaleX(0); transform-origin: left; transition: transform 0.5s ease; }
+        .service-card:hover::before { transform: scaleX(1); }
+        .service-card:hover { border-color: rgba(108,92,231,0.3); transform: translateY(-6px); box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+        .service-icon { width: 64px; height: 64px; background: rgba(108,92,231,0.1); border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 28px; color: var(--accent2); margin-bottom: 24px; transition: all 0.3s ease; border: 1px solid rgba(108,92,231,0.15); }
+        .service-icon svg { width: 34px; height: 34px; fill: var(--accent2); transition: fill 0.3s ease; }
+        .service-card:hover .service-icon { background: var(--gradient); color: #fff; transform: scale(1.08); border-color: transparent; box-shadow: 0 8px 24px rgba(108,92,231,0.4); }
+        .service-card:hover .service-icon svg { fill: #fff; }
+        .service-card h3 { font-size: 20px; font-weight: 700; margin-bottom: 12px; }
+        .service-card p { color: var(--text2); font-size: 15px; line-height: 1.7; }
+        .service-card .service-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+        .service-card .service-tags span { padding: 4px 14px; background: rgba(108,92,231,0.08); border: 1px solid rgba(108,92,231,0.15); border-radius: 50px; font-size: 12px; font-weight: 500; color: var(--accent2); }
+
+        .about-wrapper { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; margin-top: 60px; }
+        .about-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 28px 24px; text-align: center; transition: all 0.3s ease; opacity: 0; transform: translateY(30px); }
+        .stat-card.visible { opacity: 1; transform: translateY(0); }
+        .stat-card:hover { border-color: rgba(108,92,231,0.3); transform: translateY(-3px); }
+        .stat-number { font-size: 36px; font-weight: 900; background: var(--gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .stat-label { font-size: 14px; color: var(--text2); margin-top: 6px; }
+        .about-text h3 { font-size: 28px; font-weight: 700; margin-bottom: 16px; }
+        .about-text p { color: var(--text2); font-size: 16px; line-height: 1.8; margin-bottom: 16px; }
+
+        .projects { background: var(--bg2); }
+        .projects-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(340px,1fr)); gap: 24px; margin-top: 60px; }
+        .project-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; transition: all 0.4s ease; opacity: 0; transform: translateY(40px); }
+        .project-card.visible { opacity: 1; transform: translateY(0); }
+        .project-card:hover { border-color: rgba(108,92,231,0.3); transform: translateY(-6px); box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+        .project-image { height: 180px; background: var(--bg3); display: flex; align-items: center; justify-content: center; font-size: 48px; position: relative; overflow: hidden; }
+        .project-image::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top,var(--card),transparent 60%); }
+        .project-info { padding: 24px; }
+        .project-info .project-cat { font-size: 12px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--accent2); margin-bottom: 8px; }
+        .project-info h3 { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+        .project-info p { color: var(--text2); font-size: 14px; line-height: 1.7; }
+
+        .avis-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(300px,1fr)); gap: 24px; margin-top: 60px; }
+        .avis-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; transition: all 0.4s ease; opacity: 0; transform: translateY(30px); }
+        .avis-card.visible { opacity: 1; transform: translateY(0); }
+        .avis-card:hover { border-color: rgba(108,92,231,0.3); transform: translateY(-4px); }
+        .avis-stars { color: #fdcb6e; font-size: 16px; margin-bottom: 12px; }
+        .avis-card p { color: var(--text2); font-size: 14px; line-height: 1.7; font-style: italic; margin-bottom: 16px; }
+        .avis-author { display: flex; align-items: center; gap: 12px; }
+        .avis-avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--gradient); display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 16px; }
+        .avis-name { font-weight: 600; font-size: 14px; }
+        .avis-role { font-size: 12px; color: var(--text2); }
+
+        .avis-form-section { margin-top: 40px; padding: 32px; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); }
+        .avis-form-section h3 { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+        .avis-form-section p { color: var(--text2); font-size: 14px; margin-bottom: 20px; }
+        .avis-form { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .avis-form input, .avis-form textarea { background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px 16px; font-family: inherit; font-size: 15px; color: var(--text); outline: none; transition: border 0.3s ease; width: 100%; }
+        .avis-form input:focus, .avis-form textarea:focus { border-color: var(--accent); }
+        .avis-form textarea { grid-column: 1 / -1; min-height: 100px; resize: vertical; }
+        .avis-form .btn { grid-column: 1 / -1; justify-self: start; }
+        .star-rating { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; }
+        .star-rating label { color: var(--text2); font-size: 14px; }
+        .star-rating .stars { display: flex; gap: 4px; }
+        .star-rating .stars span { font-size: 22px; color: var(--border); cursor: pointer; transition: color 0.2s; display:inline-block; }
+        .star-rating .stars span svg { fill: var(--border); transition: fill 0.2s; width:22px; height:22px; }
+        .star-rating .stars span.active svg { fill: #fdcb6e; }
+
+        .contact-wrapper { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; margin-top: 60px; }
+        .contact-info h3 { font-size: 28px; font-weight: 700; margin-bottom: 16px; }
+        .contact-info p { color: var(--text2); margin-bottom: 32px; line-height: 1.8; }
+        .contact-item { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
+        .contact-item .icon { width: 48px; height: 48px; background: rgba(108,92,231,0.1); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: var(--accent2); font-size: 18px; }
+        .contact-item .label { font-size: 13px; color: var(--text2); }
+        .contact-item .value { font-weight: 600; font-size: 15px; }
+
+        .footer { border-top: 1px solid var(--border); padding: 40px 0; background: var(--bg2); }
+        .footer .container { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 20px; }
+        .footer p { color: var(--text2); font-size: 14px; }
+        .footer-socials { display: flex; gap: 16px; }
+        .footer-socials a { width: 40px; height: 40px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: var(--text2); font-size: 16px; transition: all 0.3s ease; }
+        .footer-socials a:hover { background: var(--accent); border-color: var(--accent); color: #fff; transform: translateY(-3px); }
+
+        .admin-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(12px); z-index: 9998; opacity: 0; pointer-events: none; transition: opacity 0.4s ease; }
+        .admin-overlay.active { opacity: 1; pointer-events: all; }
+        .admin-panel { position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%) scale(0.9); z-index: 9999; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 40px; width: 90%; max-width: 520px; max-height: 85vh; overflow-y: auto; opacity: 0; pointer-events: none; transition: all 0.4s ease; box-shadow: 0 40px 80px rgba(0,0,0,0.5); }
+        .admin-panel.active { opacity: 1; pointer-events: all; transform: translate(-50%,-50%) scale(1); }
+        .admin-panel h2 { font-size: 24px; font-weight: 800; margin-bottom: 4px; display: flex; align-items: center; gap: 12px; }
+        .admin-panel h2 i { color: var(--accent3); }
+        .admin-panel .admin-sub { color: var(--text2); font-size: 14px; margin-bottom: 24px; }
+        .admin-panel .admin-close { position: absolute; top: 16px; right: 16px; background: none; border: none; color: var(--text2); font-size: 24px; cursor: pointer; transition: color 0.3s ease; }
+        .admin-panel .admin-close:hover { color: var(--text); }
+        .admin-section { margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid var(--border); }
+        .admin-section:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+        .admin-section h3 { font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: var(--accent2); margin-bottom: 12px; }
+        .admin-btn { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: var(--bg3); border-radius: var(--radius-sm); color: var(--text); font-size: 14px; font-weight: 500; width: 100%; border: none; cursor: pointer; transition: background 0.3s ease; text-align: left; }
+        .admin-btn i { width: 20px; color: var(--accent2); }
+        .admin-btn:hover { background: var(--border); }
+        .admin-btn.danger i { color: var(--danger); }
+        .admin-btn.danger:hover { background: rgba(225,112,85,0.15); }
+        .admin-btn.success i { color: var(--success); }
+        .admin-btn.success:hover { background: rgba(0,184,148,0.15); }
+
+        .maintenance-overlay { position: fixed; inset: 0; background: var(--bg); z-index: 10000; display: none; align-items: center; justify-content: center; text-align: center; padding: 24px; }
+        .maintenance-overlay.active { display: flex; }
+        .maintenance-content { max-width: 500px; }
+        .maintenance-content .icon { font-size: 64px; margin-bottom: 24px; }
+        .maintenance-content h2 { font-size: 36px; font-weight: 900; margin-bottom: 12px; }
+        .maintenance-content p { color: var(--text2); margin-bottom: 24px; line-height: 1.7; }
+
+        #particles-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+        .hero .container, .services, .about, .projects, .avis, .contact { position: relative; z-index: 1; }
+
+        .logo-upload-area { margin-top: 12px; }
+        .logo-upload-area input[type="file"] { display: none; }
+        .logo-upload-label { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; background: var(--bg3); border: 1px dashed var(--border); border-radius: var(--radius-sm); color: var(--text2); font-size: 13px; cursor: pointer; transition: all 0.3s ease; width: 100%; justify-content: center; }
+        .logo-upload-label:hover { border-color: var(--accent); color: var(--accent2); }
+        .logo-preview { margin-top: 8px; display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text2); }
+        .logo-preview img { width: 32px; height: 32px; border-radius: 8px; object-fit: cover; }
+
+        @keyframes fadeInUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+        @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+
+        @media(max-width:968px){ .about-wrapper{grid-template-columns:1fr;gap:40px} .contact-wrapper{grid-template-columns:1fr;gap:40px} }
+        @media(max-width:768px){
+            .nav-links{position:fixed;top:0;right:-100%;width:280px;height:100vh;background:rgba(10,10,15,0.98);backdrop-filter:blur(20px);flex-direction:column;align-items:flex-start;padding:100px 40px 40px;gap:20px;transition:right 0.4s ease;border-left:1px solid var(--border)}
+            .nav-links.active{right:0}
+            .nav-toggle{display:flex}
+            .projects-grid,.services-grid,.avis-grid{grid-template-columns:1fr}
+            .hero-title{font-size:36px}
+            .section-padding{padding:60px 0}
+            .avis-form { grid-template-columns: 1fr; }
+        }
+        @media(max-width:480px){ .about-stats{grid-template-columns:1fr} .hero-buttons{flex-direction:column} .hero-buttons .btn{width:100%;justify-content:center} }
+    </style>
+</head>
+<body>
+
+    <div class="maintenance-overlay" id="maintenanceOverlay">
+        <div class="maintenance-content">
+            <div class="icon">🔧</div>
+            <h2>Site en maintenance</h2>
+            <p>Petro Works est actuellement en maintenance. Revenez bientôt !</p>
+            <a href="#" target="_blank" class="btn btn-discord" data-discord="true">
+                <svg viewBox="0 0 127.14 96.36" xmlns="http://www.w3.org/2000/svg" style="width:1em;height:1em;fill:currentColor;vertical-align:middle;flex-shrink:0"><path d="M107.7 8.07A105.15 105.15 0 0 0 81.47 0a72.06 72.06 0 0 0-3.36 6.83 97.68 97.68 0 0 0-29.11 0A72.37 72.37 0 0 0 45.64 0a105.89 105.89 0 0 0-26.25 8.09C2.79 32.65-1.71 56.6.54 80.21a105.73 105.73 0 0 0 32.17 16.15 77.7 77.7 0 0 0 6.89-11.11 68.42 68.42 0 0 1-10.85-5.18c.91-.66 1.8-1.34 2.66-2a75.57 75.57 0 0 0 64.32 0c.87.71 1.76 1.39 2.66 2a68.68 68.68 0 0 1-10.87 5.19 77 77 0 0 0 6.89 11.1 105.25 105.25 0 0 0 32.19-16.14c2.64-27.38-4.51-51.11-18.9-72.15zM42.45 65.69C36.18 65.69 31 60 31 53s5-12.74 11.43-12.74S54 46 53.89 53s-5.05 12.69-11.44 12.69zm42.24 0C78.41 65.69 73.25 60 73.25 53s5-12.74 11.44-12.74S96.23 46 96.12 53s-5.04 12.69-11.43 12.69z"/></svg> Rejoindre le Discord
+            </a>
+        </div>
+    </div>
+
+    <canvas id="particles-canvas"></canvas>
+
+    <nav class="navbar" id="navbar">
+        <div class="container">
+            <div class="logo" id="adminTrigger">
+                <span class="logo-text">Petro Works</span>
+            </div>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="#accueil" onclick="closeNav()">Accueil</a></li>
+                <li><a href="#services" onclick="closeNav()">Services</a></li>
+                <li><a href="#about" onclick="closeNav()">À propos</a></li>
+                <li><a href="#projets" onclick="closeNav()">Projets</a></li>
+                <li><a href="#avis" onclick="closeNav()">Avis</a></li>
+                <li><a href="#contact" onclick="closeNav()">Contact</a></li>
+            </ul>
+            <button class="nav-toggle" id="navToggle"><span></span><span></span><span></span></button>
+        </div>
+    </nav>
+
+    <section class="hero" id="accueil">
+        <div class="hero-bg"><div class="orb"></div><div class="orb"></div><div class="orb"></div></div>
+        <div class="hero-grid"></div>
+        <div class="container">
+            <div class="hero-content">
+                <div class="hero-badge"><span class="dot"></span> Disponible pour missions</div>
+                <h1 class="hero-title"><span class="gradient-text">Petro Works</span><br><span class="outline-text">Tech & Dev</span></h1>
+                <p class="hero-desc">Développement Roblox, optimisation PC & FiveM, bots Discord, et sites web modernes.</p>
+                <div class="hero-buttons">
+                    <a href="#" target="_blank" class="btn btn-discord" data-discord="true"><svg viewBox="0 0 127.14 96.36" xmlns="http://www.w3.org/2000/svg" style="width:1em;height:1em;fill:currentColor;vertical-align:middle;flex-shrink:0"><path d="M107.7 8.07A105.15 105.15 0 0 0 81.47 0a72.06 72.06 0 0 0-3.36 6.83 97.68 97.68 0 0 0-29.11 0A72.37 72.37 0 0 0 45.64 0a105.89 105.89 0 0 0-26.25 8.09C2.79 32.65-1.71 56.6.54 80.21a105.73 105.73 0 0 0 32.17 16.15 77.7 77.7 0 0 0 6.89-11.11 68.42 68.42 0 0 1-10.85-5.18c.91-.66 1.8-1.34 2.66-2a75.57 75.57 0 0 0 64.32 0c.87.71 1.76 1.39 2.66 2a68.68 68.68 0 0 1-10.87 5.19 77 77 0 0 0 6.89 11.1 105.25 105.25 0 0 0 32.19-16.14c2.64-27.38-4.51-51.11-18.9-72.15zM42.45 65.69C36.18 65.69 31 60 31 53s5-12.74 11.43-12.74S54 46 53.89 53s-5.05 12.69-11.44 12.69zm42.24 0C78.41 65.69 73.25 60 73.25 53s5-12.74 11.44-12.74S96.23 46 96.12 53s-5.04 12.69-11.43 12.69z"/></svg> Notre Discord</a>
+                    <a href="#services" class="btn btn-outline">Voir les services</a>
+                </div>
+            </div>
+        </div>
+        <div class="hero-scroll"><div class="mouse"></div><span>Scroller</span></div>
+    </section>
+
+    <section class="services section-padding" id="services">
+        <div class="container">
+            <span class="section-tag">Services</span>
+            <h2 class="section-title">Ce qu'on <span>fait</span></h2>
+            <p class="section-desc">De la création de jeux Roblox à l'optimisation PC.</p>
+            <div class="services-grid">
+
+                <!-- Roblox -->
+                <div class="service-card" data-delay="0">
+                    <div class="service-icon">
+                        <svg viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg" fill="currentColor">
+  <path d="M21.9 0L0 105.8 106.1 128 128 22.2zm55.5 67.5l-23.4-5.7 5.7-23.5 23.4 5.6z"/>
+</svg>
+                    </div>
+                    <h3>Développement Roblox</h3>
+                    <p>Création de jeux complets, scripting Luau avancé, systèmes de jeu et UI sur mesure.</p>
+                    <div class="service-tags"><span>Luau</span><span>Roblox Studio</span><span>Game Design</span></div>
+                </div>
+
+                <!-- PC -->
+                <div class="service-card" data-delay="100">
+                    <div class="service-icon">
+                        <svg viewBox="0 0 88 88" xmlns="http://www.w3.org/2000/svg" fill="currentColor">
+  <path d="M0 12.4L35.7 7.6V43H0zM40.3 6.9L88 0v43H40.3zM0 47H35.7V82.4L0 77.6zM40.3 47H88V88L40.3 81.1z"/>
+</svg>
+                    </div>
+                    <h3>Optimisation PC</h3>
+                    <p>Configuration, nettoyage en profondeur et overclocking pour des performances maximales.</p>
+                    <div class="service-tags"><span>Windows</span><span>BIOS</span><span>Benchmark</span></div>
+                </div>
+
+                <!-- FiveM -->
+                <div class="service-card" data-delay="200">
+                    <div class="service-icon">
+                        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" fill="currentColor">
+  <path d="M10 10 H90 V25 H35 V42 H80 V57 H35 V90 H10 Z"/>
+</svg>
+                    </div>
+                    <h3>Optimisation FiveM</h3>
+                    <p>Réduction du lag, configuration serveur, scripts optimisés et performances accrues.</p>
+                    <div class="service-tags"><span>FiveM</span><span>Lua</span><span>Serveur</span></div>
+                </div>
+
+                <!-- Discord Serveur -->
+                <div class="service-card" data-delay="300">
+                    <div class="service-icon">
+                        <svg viewBox="0 0 127.14 96.36" xmlns="http://www.w3.org/2000/svg" fill="currentColor">
+  <path d="M107.7 8.07A105.15 105.15 0 0 0 81.47 0a72.06 72.06 0 0 0-3.36 6.83 97.68 97.68 0 0 0-29.11 0A72.37 72.37 0 0 0 45.64 0a105.89 105.89 0 0 0-26.25 8.09C2.79 32.65-1.71 56.6.54 80.21a105.73 105.73 0 0 0 32.17 16.15 77.7 77.7 0 0 0 6.89-11.11 68.42 68.42 0 0 1-10.85-5.18c.91-.66 1.8-1.34 2.66-2a75.57 75.57 0 0 0 64.32 0c.87.71 1.76 1.39 2.66 2a68.68 68.68 0 0 1-10.87 5.19 77 77 0 0 0 6.89 11.1 105.25 105.25 0 0 0 32.19-16.14c2.64-27.38-4.51-51.11-18.9-72.15zM42.45 65.69C36.18 65.69 31 60 31 53s5-12.74 11.43-12.74S54 46 53.89 53s-5.05 12.69-11.44 12.69zm42.24 0C78.41 65.69 73.25 60 73.25 53s5-12.74 11.44-12.74S96.23 46 96.12 53s-5.04 12.69-11.43 12.69z"/>
+</svg>
+                    </div>
+                    <h3>Développement Discord</h3>
+                    <p>Serveurs clé en main, catégories, rôles, modération et esthétique soignée.</p>
+                    <div class="service-tags"><span>Configuration</span><span>Modération</span><span>Automation</span></div>
+                </div>
+
+                <!-- Bot Discord -->
+                <div class="service-card" data-delay="400">
+                    <div class="service-icon">
+                        <svg viewBox="0 0 127.14 96.36" xmlns="http://www.w3.org/2000/svg" fill="currentColor">
+  <path d="M107.7 8.07A105.15 105.15 0 0 0 81.47 0a72.06 72.06 0 0 0-3.36 6.83 97.68 97.68 0 0 0-29.11 0A72.37 72.37 0 0 0 45.64 0a105.89 105.89 0 0 0-26.25 8.09C2.79 32.65-1.71 56.6.54 80.21a105.73 105.73 0 0 0 32.17 16.15 77.7 77.7 0 0 0 6.89-11.11 68.42 68.42 0 0 1-10.85-5.18c.91-.66 1.8-1.34 2.66-2a75.57 75.57 0 0 0 64.32 0c.87.71 1.76 1.39 2.66 2a68.68 68.68 0 0 1-10.87 5.19 77 77 0 0 0 6.89 11.1 105.25 105.25 0 0 0 32.19-16.14c2.64-27.38-4.51-51.11-18.9-72.15zM42.45 65.69C36.18 65.69 31 60 31 53s5-12.74 11.43-12.74S54 46 53.89 53s-5.05 12.69-11.44 12.69zm42.24 0C78.41 65.69 73.25 60 73.25 53s5-12.74 11.44-12.74S96.23 46 96.12 53s-5.04 12.69-11.43 12.69z"/>
+</svg>
+                    </div>
+                    <h3>Bots Discord</h3>
+                    <p>Bots personnalisés : modération, musique, économie, logs, commandes slash.</p>
+                    <div class="service-tags"><span>Discord.js</span><span>Python</span><span>API</span></div>
+                </div>
+
+                <!-- Web -->
+                <div class="service-card" data-delay="500">
+                    <div class="service-icon">
+                        <svg viewBox="0 0 384 512" xmlns="http://www.w3.org/2000/svg" fill="currentColor">
+  <path d="M0 32l34.9 395.8L191.5 480l157.6-52.2L384 32H0zm308.2 127.9H124.4l4.1 49.4h175.6l-13.6 148.4-97.9 27v.3h-1.1l-98.7-27.3-6-75.8h47.7L138 320l53.5 14.5 53.7-14.5 6-62.2H84.3L71.5 112.2h241.1l-4.4 47.7z"/>
+</svg>
+                    </div>
+                    <h3>Développement Web</h3>
+                    <p>Sites modernes, landing pages et applications full-stack sur mesure.</p>
+                    <div class="service-tags"><span>HTML/CSS/JS</span><span>React</span><span>Node.js</span></div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <section class="about section-padding" id="about">
+        <div class="container">
+            <span class="section-tag">À propos</span>
+            <h2 class="section-title">Qui est <span>Petro Works</span> ?</h2>
+            <div class="about-wrapper">
+                <div class="about-stats">
+                    <div class="stat-card" data-delay="0"><div class="stat-number" id="statProjets">0</div><div class="stat-label">Projets réalisés</div></div>
+                    <div class="stat-card" data-delay="100"><div class="stat-number" id="statSatisfaits">100%</div><div class="stat-label" id="statSatisfaitsLabel">Clients satisfaits</div></div>
+                    <div class="stat-card" data-delay="200"><div class="stat-number" id="statAnnees">5+</div><div class="stat-label" id="statAnneesLabel">Années d'expérience</div></div>
+                    <div class="stat-card" data-delay="300"><div class="stat-number" id="statSupport">24/7</div><div class="stat-label" id="statSupportLabel">Support disponible</div></div>
+                </div>
+                <div class="about-text">
+                    <h3>La tech, notre passion</h3>
+                    <p>Petro Works est bien plus qu'un service — une passion pour la technologie sous toutes ses formes.</p>
+                    <p>Notre approche : du sur-mesure, de la qualité, et une vraie écoute de vos besoins.</p>
+                    <a href="#" target="_blank" class="btn btn-discord" data-discord="true" style="margin-top:12px;"><svg viewBox="0 0 127.14 96.36" xmlns="http://www.w3.org/2000/svg" style="width:1em;height:1em;fill:currentColor;vertical-align:middle;flex-shrink:0"><path d="M107.7 8.07A105.15 105.15 0 0 0 81.47 0a72.06 72.06 0 0 0-3.36 6.83 97.68 97.68 0 0 0-29.11 0A72.37 72.37 0 0 0 45.64 0a105.89 105.89 0 0 0-26.25 8.09C2.79 32.65-1.71 56.6.54 80.21a105.73 105.73 0 0 0 32.17 16.15 77.7 77.7 0 0 0 6.89-11.11 68.42 68.42 0 0 1-10.85-5.18c.91-.66 1.8-1.34 2.66-2a75.57 75.57 0 0 0 64.32 0c.87.71 1.76 1.39 2.66 2a68.68 68.68 0 0 1-10.87 5.19 77 77 0 0 0 6.89 11.1 105.25 105.25 0 0 0 32.19-16.14c2.64-27.38-4.51-51.11-18.9-72.15zM42.45 65.69C36.18 65.69 31 60 31 53s5-12.74 11.43-12.74S54 46 53.89 53s-5.05 12.69-11.44 12.69zm42.24 0C78.41 65.69 73.25 60 73.25 53s5-12.74 11.44-12.74S96.23 46 96.12 53s-5.04 12.69-11.43 12.69z"/></svg> Nous rejoindre</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="projects section-padding" id="projets">
+        <div class="container">
+            <span class="section-tag">Réalisations</span>
+            <h2 class="section-title">Nos <span>projets</span></h2>
+            <p class="section-desc">Les projets que nous avons réalisés.</p>
+            <div class="projects-grid" id="projectsGrid"></div>
+        </div>
+    </section>
+
+    <section class="avis section-padding" id="avis">
+        <div class="container">
+            <span class="section-tag">Avis</span>
+            <h2 class="section-title">Ce qu'ils <span>disent</span></h2>
+            <p class="section-desc">Les retours de nos clients.</p>
+            <div class="avis-grid" id="avisGrid"></div>
+            <div class="avis-form-section" id="laisserAvis">
+                <h3>💬 Laissez votre avis</h3>
+                <p>Vous avez travaillé avec nous ? Donnez votre avis !</p>
+                <form class="avis-form" id="avisForm">
+                    <input type="text" placeholder="Votre nom" id="avisName" required>
+                    <input type="text" placeholder="Rôle (Client, Roblox...)" id="avisRole">
+                    <div class="star-rating">
+                        <label>Note :</label>
+                        <div class="stars" id="starRating">
+                            <span  data-star="1" style="cursor:pointer;font-size:22px;color:var(--border);transition:color 0.2s;display:inline-block;"><svg viewBox="0 0 576 512" xmlns="http://www.w3.org/2000/svg" style="width:1em;height:1em;fill:currentColor;vertical-align:middle;flex-shrink:0"><path d="M259.3 17.8L194 150.2 47.9 171.5c-26.2 3.8-36.7 36.1-17.7 54.6l105.7 103-25 145.5c-4.5 26.3 23.2 46 46.4 33.7L288 439.6l130.7 68.7c23.2 12.2 50.9-7.4 46.4-33.7l-25-145.5 105.7-103c19-18.5 8.5-50.8-17.7-54.6L382 150.2 316.7 17.8c-11.7-23.6-45.6-23.9-57.4 0z"/></svg></span></i>
+                            <span  data-star="2" style="cursor:pointer;font-size:22px;color:var(--border);transition:color 0.2s;display:inline-block;"><svg viewBox="0 0 576 512" xmlns="http://www.w3.org/2000/svg" style="width:1em;height:1em;fill:currentColor;vertical-align:middle;flex-shrink:0"><path d="M259.3 17.8L194 150.2 47.9 171.5c-26.2 3.8-36.7 36.1-17.7 54.6l105.7 103-25 145.5c-4.5 26.3 23.2 46 46.4 33.7L288 439.6l130.7 68.7c23.2 12.2 50.9-7.4 46.4-33.7l-25-145.5 105.7-103c19-18.5 8.5-50.8-17.7-54.6L382 150.2 316.7 17.8c-11.7-23.6-45.6-23.9-57.4 0z"/></svg></span></i>
+                            <span  data-star="3" style="cursor:pointer;font-size:22px;color:var(--border);transition:color 0.2s;display:inline-block;"><svg viewBox="0 0 576 512" xmlns="http://www.w3.org/2000/svg" style="width:1em;height:1em;fill:currentColor;vertical-align:middle;flex-shrink:0"><path d="M259.3 17.8L194 150.2 47.9 171.5c-26.2 3.8-36.7 36.1-17.7 54.6l105.7 103-25 145.5c-4.5 26.3 23.2 46 46.4 33.7L288 439.6l130.7 68.7c23.2 12.2 50.9-7.4 46.4-33.7l-25-145.5 105.7-103c19-18.5 8.5-50.8-17.7-54.6L382 150.2 316.7 17.8c-11.7-23.6-45.6-23.9-57.4 0z"/></svg></span></i>
+                            <span  data-star="4" style="cursor:pointer;font-size:22px;color:var(--border);transition:color 0.2s;display:inline-block;"><svg viewBox="0 0 576 512" xmlns="http://www.w3.org/2000/svg" style="width:1em;height:1em;fill:currentColor;vertical-align:middle;flex-shrink:0"><path d="M259.3 17.8L194 150.2 47.9 171.5c-26.2 3.8-36.7 36.1-17.7 54.6l105.7 103-25 145.5c-4.5 26.3 23.2 46 46.4 33.7L288 439.6l130.7 68.7c23.2 12.2 50.9-7.4 46.4-33.7l-25-145.5 105.7-103c19-18.5 8.5-50.8-17.7-54.6L382 150.2 316.7 17.8c-11.7-23.6-45.6-23.9-57.4 0z"/></svg></span></i>
+                            <span  data-star="5" style="cursor:pointer;font-size:22px;color:var(--border);transition:color 0.2s;display:inline-block;"><svg viewBox="0 0 576 512" xmlns="http://www.w3.org/2000/svg" style="width:1em;height:1em;fill:currentColor;vertical-align:middle;flex-shrink:0"><path d="M259.3 17.8L194 150.2 47.9 171.5c-26.2 3.8-36.7 36.1-17.7 54.6l105.7 103-25 145.5c-4.5 26.3 23.2 46 46.4 33.7L288 439.6l130.7 68.7c23.2 12.2 50.9-7.4 46.4-33.7l-25-145.5 105.7-103c19-18.5 8.5-50.8-17.7-54.6L382 150.2 316.7 17.8c-11.7-23.6-45.6-23.9-57.4 0z"/></svg></span></i>
+                        </div>
+                    </div>
+                    <textarea placeholder="Votre avis..." id="avisText" required></textarea>
+                    <button type="submit" class="btn btn-primary"><svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" style="width:1em;height:1em;fill:currentColor;vertical-align:middle;flex-shrink:0"><path d="M476 3.2L12.5 270.6c-18.1 10.4-15.8 35.6 2.2 43.2L121 358.4l287.3-253.2c5.5-4.9 13.3 2.6 8.6 8.3L176 407v80.5c0 23.6 28.5 32.9 42.5 15.8L282 426l124.6 52.2c14.2 5.9 30.4-2.9 33.4-18.2l72-432C515 7.8 493.3-6.8 476 3.2z"/></svg> Envoyer mon avis</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <section class="contact section-padding" id="contact">
+        <div class="container">
+            <span class="section-tag">Contact</span>
+            <h2 class="section-title">Travaillons <span>ensemble</span></h2>
+            <p class="section-desc">Un projet en tête ? Contacte-nous.</p>
+            <div class="contact-wrapper">
+                <div class="contact-info">
+                    <h3>Parlons de votre projet</h3>
+                    <p>Que ce soit pour un jeu Roblox, un bot Discord, une optimisation PC, ou un site web.</p>
+                    <div class="contact-item"><div class="icon"><svg viewBox="0 0 127.14 96.36" xmlns="http://www.w3.org/2000/svg" style="width:1em;height:1em;fill:currentColor;vertical-align:middle;flex-shrink:0"><path d="M107.7 8.07A105.15 105.15 0 0 0 81.47 0a72.06 72.06 0 0 0-3.36 6.83 97.68 97.68 0 0 0-29.11 0A72.37 72.37 0 0 0 45.64 0a105.89 105.89 0 0 0-26.25 8.09C2.79 32.65-1.71 56.6.54 80.21a105.73 105.73 0 0 0 32.17 16.15 77.7 77.7 0 0 0 6.89-11.11 68.42 68.42 0 0 1-10.85-5.18c.91-.66 1.8-1.34 2.66-2a75.57 75.57 0 0 0 64.32 0c.87.71 1.76 1.39 2.66 2a68.68 68.68 0 0 1-10.87 5.19 77 77 0 0 0 6.89 11.1 105.25 105.25 0 0 0 32.19-16.14c2.64-27.38-4.51-51.11-18.9-72.15zM42.45 65.69C36.18 65.69 31 60 31 53s5-12.74 11.43-12.74S54 46 53.89 53s-5.05 12.69-11.44 12.69zm42.24 0C78.41 65.69 73.25 60 73.25 53s5-12.74 11.44-12.74S96.23 46 96.12 53s-5.04 12.69-11.43 12.69z"/></svg></div><div><div class="label">Discord</div><div class="value">@petro_works</div></div></div>
+                    <div class="contact-item"><div class="icon"><svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" style="width:1em;height:1em;fill:currentColor;vertical-align:middle;flex-shrink:0"><path d="M48 64C21.5 64 0 85.5 0 112c0 15.1 7.1 29.3 19.2 38.4L236.8 313.6c11.4 8.5 27 8.5 38.4 0L492.8 150.4c12.1-9.1 19.2-23.3 19.2-38.4c0-26.5-21.5-48-48-48H48zM0 176V384c0 35.3 28.7 64 64 64H448c35.3 0 64-28.7 64-64V176L294.4 339.2c-22.8 17.1-54 17.1-76.8 0L0 176z"/></svg></div><div><div class="label">Email</div><div class="value">contact@petroworks.com</div></div></div>
+                    <div class="contact-item"><div class="icon"><svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" style="width:1em;height:1em;fill:currentColor;vertical-align:middle;flex-shrink:0"><path d="M256 0a256 256 0 1 1 0 512A256 256 0 1 1 256 0zM232 120V256c0 8 4 15.5 10.7 20l96 64c11 7.4 25.9 4.5 33.3-6.5s4.5-25.9-6.5-33.3L280 243.2V120c0-13.3-10.7-24-24-24s-24 10.7-24 24z"/></svg></div><div><div class="label">Disponibilité</div><div class="value">Lun - Sam / 10h - 19h</div></div></div>
+                </div>
+                <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:40px;display:flex;flex-direction:column;align-items:center;text-align:center;">
+                    <div style="font-size:64px;margin-bottom:20px;">💬</div>
+                    <h3 style="font-size:22px;font-weight:700;margin-bottom:12px;">Discutons directement !</h3>
+                    <p style="color:var(--text2);margin-bottom:24px;">Viens directement nous parler sur Discord.</p>
+                    <a href="#" target="_blank" class="btn btn-discord" data-discord="true" style="font-size:17px;padding:16px 36px;"><svg viewBox="0 0 127.14 96.36" xmlns="http://www.w3.org/2000/svg" style="width:1em;height:1em;fill:currentColor;vertical-align:middle;flex-shrink:0"><path d="M107.7 8.07A105.15 105.15 0 0 0 81.47 0a72.06 72.06 0 0 0-3.36 6.83 97.68 97.68 0 0 0-29.11 0A72.37 72.37 0 0 0 45.64 0a105.89 105.89 0 0 0-26.25 8.09C2.79 32.65-1.71 56.6.54 80.21a105.73 105.73 0 0 0 32.17 16.15 77.7 77.7 0 0 0 6.89-11.11 68.42 68.42 0 0 1-10.85-5.18c.91-.66 1.8-1.34 2.66-2a75.57 75.57 0 0 0 64.32 0c.87.71 1.76 1.39 2.66 2a68.68 68.68 0 0 1-10.87 5.19 77 77 0 0 0 6.89 11.1 105.25 105.25 0 0 0 32.19-16.14c2.64-27.38-4.51-51.11-18.9-72.15zM42.45 65.69C36.18 65.69 31 60 31 53s5-12.74 11.43-12.74S54 46 53.89 53s-5.05 12.69-11.44 12.69zm42.24 0C78.41 65.69 73.25 60 73.25 53s5-12.74 11.44-12.74S96.23 46 96.12 53s-5.04 12.69-11.43 12.69z"/></svg> Ouvrir Discord</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 Petro Works. Tous droits réservés.</p>
+            <div class="footer-socials">
+                <a href="#" target="_blank" data-discord="true"><svg viewBox="0 0 127.14 96.36" xmlns="http://www.w3.org/2000/svg" style="width:1em;height:1em;fill:currentColor;vertical-align:middle;flex-shrink:0"><path d="M107.7 8.07A105.15 105.15 0 0 0 81.47 0a72.06 72.06 0 0 0-3.36 6.83 97.68 97.68 0 0 0-29.11 0A72.37 72.37 0 0 0 45.64 0a105.89 105.89 0 0 0-26.25 8.09C2.79 32.65-1.71 56.6.54 80.21a105.73 105.73 0 0 0 32.17 16.15 77.7 77.7 0 0 0 6.89-11.11 68.42 68.42 0 0 1-10.85-5.18c.91-.66 1.8-1.34 2.66-2a75.57 75.57 0 0 0 64.32 0c.87.71 1.76 1.39 2.66 2a68.68 68.68 0 0 1-10.87 5.19 77 77 0 0 0 6.89 11.1 105.25 105.25 0 0 0 32.19-16.14c2.64-27.38-4.51-51.11-18.9-72.15zM42.45 65.69C36.18 65.69 31 60 31 53s5-12.74 11.43-12.74S54 46 53.89 53s-5.05 12.69-11.44 12.69zm42.24 0C78.41 65.69 73.25 60 73.25 53s5-12.74 11.44-12.74S96.23 46 96.12 53s-5.04 12.69-11.43 12.69z"/></svg></a>
+                <a href="#"><svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" style="width:1em;height:1em;fill:currentColor;vertical-align:middle;flex-shrink:0"><path d="M459.37 151.716c.325 4.548.325 9.097.325 13.645 0 138.72-105.583 298.558-298.558 298.558-59.452 0-114.68-17.219-161.137-47.106 8.447.974 16.568 1.299 25.34 1.299 49.055 0 94.213-16.568 130.274-44.832-46.132-.975-84.792-31.188-98.112-72.772 6.498.974 12.995 1.624 19.818 1.624 9.421 0 18.843-1.3 27.614-3.573-48.081-9.747-84.143-51.98-84.143-102.985v-1.299c13.969 7.797 30.214 12.67 47.431 13.319-28.264-18.843-46.781-51.005-46.781-87.391 0-19.492 5.197-37.36 14.294-52.954 51.655 63.675 129.3 105.258 216.365 109.807-1.624-7.797-2.599-15.918-2.599-24.04 0-57.828 46.782-104.934 104.934-104.934 30.213 0 57.502 12.67 76.67 33.137 23.715-4.548 46.456-13.32 66.599-25.34-7.798 24.366-24.366 44.833-46.132 57.827 21.117-2.273 41.584-8.122 60.426-16.243-14.292 20.791-32.161 39.308-52.628 54.253z"/></svg></a>
+                <a href="#"><svg viewBox="0 0 496 512" xmlns="http://www.w3.org/2000/svg" style="width:1em;height:1em;fill:currentColor;vertical-align:middle;flex-shrink:0"><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 389.9 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></a>
+                <a href="#"><svg viewBox="0 0 576 512" xmlns="http://www.w3.org/2000/svg" style="width:1em;height:1em;fill:currentColor;vertical-align:middle;flex-shrink:0"><path d="M549.655 124.083c-6.281-23.65-24.787-42.276-48.284-48.597C458.781 64 288 64 288 64S117.22 64 74.629 75.486c-23.497 6.322-42.003 24.947-48.284 48.597-11.412 42.867-11.412 132.305-11.412 132.305s0 89.438 11.412 132.305c6.281 23.65 24.787 41.5 48.284 47.821C117.22 448 288 448 288 448s170.78 0 213.371-11.486c23.497-6.321 42.003-24.171 48.284-47.821 11.412-42.867 11.412-132.305 11.412-132.305s0-89.438-11.412-132.305zm-317.51 213.508V175.185l142.739 81.205-142.739 81.201z"/></svg></a>
+            </div>
+        </div>
+    </footer>
+
+    <div class="admin-overlay" id="adminOverlay"></div>
+    <div class="admin-panel" id="adminPanel">
+        <button class="admin-close" id="adminClose">&times;</button>
+        <h2><svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" style="width:1em;height:1em;fill:currentColor;vertical-align:middle;flex-shrink:0"><path d="M256 0c4.6 0 9.2 1 13.4 2.9L457.7 82.8c22 9.3 38.4 31 38.3 57.2c-.5 99.2-41.3 280.7-213.6 363.2c-16.7 8-36.1 8-52.8 0C57.3 420.7 16.5 239.2 16 140c-.1-26.2 16.3-47.9 38.3-57.2L242.7 2.9C246.8 1 251.4 0 256 0z"/></svg> Admin Panel</h2>
+        <p class="admin-sub">Bienvenue dans l'espace administrateur.</p>
+
+        <div class="admin-section">
+            <h3>🔗 Lien Discord</h3>
+            <div style="display:flex;gap:8px;align-items:center;">
+                <input type="text" id="discordInput" placeholder="https://discord.gg/tonserveur" style="flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:10px 12px;color:var(--text);font-size:13px;outline:none;font-family:inherit;">
+                <button onclick="saveDiscord()" style="background:var(--accent);border:none;border-radius:6px;color:#fff;padding:10px 14px;cursor:pointer;font-size:13px;font-weight:600;white-space:nowrap;"><svg viewBox="0 0 448 512" xmlns="http://www.w3.org/2000/svg" style="width:1em;height:1em;fill:currentColor;vertical-align:middle;flex-shrink:0"><path d="M64 32C28.7 32 0 60.7 0 96V416c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V173.3c0-17-6.7-33.3-18.7-45.3L352 50.7C340 38.7 323.7 32 306.7 32H64zm0 96c0-17.7 14.3-32 32-32H288c17.7 0 32 14.3 32 32v64c0 17.7-14.3 32-32 32H96c-17.7 0-32-14.3-32-32V128zM224 288a64 64 0 1 1 0 128 64 64 0 0 1 0-128z"/></svg> Sauvegarder</button>
+            </div>
+            <p style="font-size:12px;color:var(--text2);margin-top:8px;">Ce lien sera appliqué sur tous les boutons Discord du site.</p>
+        </div>
+
+        <div class="admin-section">
+            <h3>🖼️ Logo du site</h3>
+            <div class="logo-upload-area">
+                <input type="file" id="logoUpload" accept="image/*">
+                <label for="logoUpload" class="logo-upload-label"><svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" style="width:1em;height:1em;fill:currentColor;vertical-align:middle;flex-shrink:0"><path d="M288 109.3V352c0 17.7-14.3 32-32 32s-32-14.3-32-32V109.3l-73.4 73.4c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3l128-128c12.5-12.5 32.8-12.5 45.3 0l128 128c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L288 109.3zM64 352H192c0 35.3 28.7 64 64 64s64-28.7 64-64H448c35.3 0 64 28.7 64 64v32c0 35.3-28.7 64-64 64H64c-35.3 0-64-28.7-64-64V416c0-35.3 28.7-64 64-64z"/></svg> Téléverser un logo</label>
+                <div class="logo-preview" id="logoUploadPreview" style="display:none;"><img id="logoPreviewImg" src=""><span>Logo chargé ✓</span></div>
+            </div>
+        </div>
+
+        <div class="admin-section">
+            <h3>🔧 Contrôle du site</h3>
+            <button class="admin-btn danger" onclick="toggleMaintenance()"><svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" style="width:1em;height:1em;fill:currentColor;vertical-align:middle;flex-shrink:0"><path d="M288 32c0-17.7-14.3-32-32-32s-32 14.3-32 32V256c0 17.7 14.3 32 32 32s32-14.3 32-32V32zM143.5 120.6c13.6-11.3 15.4-31.5 4.1-45.1s-31.5-15.4-45.1-4.1C49.7 115.4 16 181.8 16 256c0 132.5 107.5 240 240 240s240-107.5 240-240c0-74.2-33.8-140.6-86.6-184.6c-13.6-11.3-33.8-9.4-45.1 4.1s-9.4 33.8 4.1 45.1c38.9 32.3 63.5 81 63.5 135.4c0 97.2-78.8 176-176 176s-176-78.8-176-176c0-54.4 24.7-103.1 63.5-135.4z"/></svg> <span id="maintenanceBtnText">🔴 Fermer le site</span></button>
+        </div>
+
+        <div class="admin-section">
+            <h3>📁 Projets</h3>
+            <div id="adminProjectList"></div>
+            <button class="admin-btn success" onclick="addProject()"><svg viewBox="0 0 448 512" xmlns="http://www.w3.org/2000/svg" style="width:1em;height:1em;fill:currentColor;vertical-align:middle;flex-shrink:0"><path d="M256 80c0-17.7-14.3-32-32-32s-32 14.3-32 32V224H48c-17.7 0-32 14.3-32 32s14.3 32 32 32H192V432c0 17.7 14.3 32 32 32s32-14.3 32-32V288H400c17.7 0 32-14.3 32-32s-14.3-32-32-32H256V80z"/></svg> Ajouter un projet</button>
+        </div>
+
+        <div class="admin-section">
+            <h3>⭐ Avis</h3>
+            <div id="adminAvisList"></div>
+            <button class="admin-btn success" onclick="addAvis()"><svg viewBox="0 0 448 512" xmlns="http://www.w3.org/2000/svg" style="width:1em;height:1em;fill:currentColor;vertical-align:middle;flex-shrink:0"><path d="M256 80c0-17.7-14.3-32-32-32s-32 14.3-32 32V224H48c-17.7 0-32 14.3-32 32s14.3 32 32 32H192V432c0 17.7 14.3 32 32 32s32-14.3 32-32V288H400c17.7 0 32-14.3 32-32s-14.3-32-32-32H256V80z"/></svg> Ajouter un avis</button>
+        </div>
+
+        <div class="admin-section">
+            <h3>📊 Stats du site</h3>
+            <p style="font-size:12px;color:var(--text2);margin-bottom:10px;">Modifie les 4 statistiques affichées dans la section À propos.</p>
+            <div style="display:grid;gap:8px;">
+                <div style="display:flex;gap:6px;align-items:center;">
+                    <input type="text" id="sStat1Val" placeholder="Valeur (ex: 50+)" style="width:90px;background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:8px;color:var(--text);font-size:13px;outline:none;">
+                    <input type="text" id="sStat1Lab" placeholder="Label (ex: Projets réalisés)" style="flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:8px;color:var(--text);font-size:13px;outline:none;">
+                </div>
+                <div style="display:flex;gap:6px;align-items:center;">
+                    <input type="text" id="sStat2Val" placeholder="Valeur" style="width:90px;background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:8px;color:var(--text);font-size:13px;outline:none;">
+                    <input type="text" id="sStat2Lab" placeholder="Label" style="flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:8px;color:var(--text);font-size:13px;outline:none;">
+                </div>
+                <div style="display:flex;gap:6px;align-items:center;">
+                    <input type="text" id="sStat3Val" placeholder="Valeur" style="width:90px;background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:8px;color:var(--text);font-size:13px;outline:none;">
+                    <input type="text" id="sStat3Lab" placeholder="Label" style="flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:8px;color:var(--text);font-size:13px;outline:none;">
+                </div>
+                <div style="display:flex;gap:6px;align-items:center;">
+                    <input type="text" id="sStat4Val" placeholder="Valeur" style="width:90px;background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:8px;color:var(--text);font-size:13px;outline:none;">
+                    <input type="text" id="sStat4Lab" placeholder="Label" style="flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:8px;color:var(--text);font-size:13px;outline:none;">
+                </div>
+                <button onclick="saveStats()" style="background:var(--accent);border:none;border-radius:6px;color:#fff;padding:10px;cursor:pointer;font-size:13px;font-weight:600;width:100%;margin-top:4px;"><svg viewBox="0 0 448 512" xmlns="http://www.w3.org/2000/svg" style="width:1em;height:1em;fill:currentColor;vertical-align:middle;flex-shrink:0"><path d="M64 32C28.7 32 0 60.7 0 96V416c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V173.3c0-17-6.7-33.3-18.7-45.3L352 50.7C340 38.7 323.7 32 306.7 32H64zm0 96c0-17.7 14.3-32 32-32H288c17.7 0 32 14.3 32 32v64c0 17.7-14.3 32-32 32H96c-17.7 0-32-14.3-32-32V128zM224 288a64 64 0 1 1 0 128 64 64 0 0 1 0-128z"/></svg> Sauvegarder les stats</button>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
+                <div style="background:var(--bg3);border-radius:var(--radius-sm);padding:12px;text-align:center;"><div style="font-size:24px;font-weight:800;color:var(--accent);" id="adminStatProjets">0</div><div style="font-size:11px;color:var(--text2);">Projets</div></div>
+                <div style="background:var(--bg3);border-radius:var(--radius-sm);padding:12px;text-align:center;"><div style="font-size:24px;font-weight:800;color:var(--accent);" id="adminStatAvis">0</div><div style="font-size:11px;color:var(--text2);">Avis</div></div>
+            </div>
+        </div>
+
+        <div class="admin-section">
+            <h3>🔗 Réseaux</h3>
+            <button class="admin-btn" onclick="window.open('https://discord.gg/petroworks','_blank')"><svg viewBox="0 0 127.14 96.36" xmlns="http://www.w3.org/2000/svg" style="width:1em;height:1em;fill:currentColor;vertical-align:middle;flex-shrink:0"><path d="M107.7 8.07A105.15 105.15 0 0 0 81.47 0a72.06 72.06 0 0 0-3.36 6.83 97.68 97.68 0 0 0-29.11 0A72.37 72.37 0 0 0 45.64 0a105.89 105.89 0 0 0-26.25 8.09C2.79 32.65-1.71 56.6.54 80.21a105.73 105.73 0 0 0 32.17 16.15 77.7 77.7 0 0 0 6.89-11.11 68.42 68.42 0 0 1-10.85-5.18c.91-.66 1.8-1.34 2.66-2a75.57 75.57 0 0 0 64.32 0c.87.71 1.76 1.39 2.66 2a68.68 68.68 0 0 1-10.87 5.19 77 77 0 0 0 6.89 11.1 105.25 105.25 0 0 0 32.19-16.14c2.64-27.38-4.51-51.11-18.9-72.15zM42.45 65.69C36.18 65.69 31 60 31 53s5-12.74 11.43-12.74S54 46 53.89 53s-5.05 12.69-11.44 12.69zm42.24 0C78.41 65.69 73.25 60 73.25 53s5-12.74 11.44-12.74S96.23 46 96.12 53s-5.04 12.69-11.43 12.69z"/></svg> Discord</button>
+            <button class="admin-btn" onclick="window.open('https://twitter.com/petroworks','_blank')"><svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" style="width:1em;height:1em;fill:currentColor;vertical-align:middle;flex-shrink:0"><path d="M459.37 151.716c.325 4.548.325 9.097.325 13.645 0 138.72-105.583 298.558-298.558 298.558-59.452 0-114.68-17.219-161.137-47.106 8.447.974 16.568 1.299 25.34 1.299 49.055 0 94.213-16.568 130.274-44.832-46.132-.975-84.792-31.188-98.112-72.772 6.498.974 12.995 1.624 19.818 1.624 9.421 0 18.843-1.3 27.614-3.573-48.081-9.747-84.143-51.98-84.143-102.985v-1.299c13.969 7.797 30.214 12.67 47.431 13.319-28.264-18.843-46.781-51.005-46.781-87.391 0-19.492 5.197-37.36 14.294-52.954 51.655 63.675 129.3 105.258 216.365 109.807-1.624-7.797-2.599-15.918-2.599-24.04 0-57.828 46.782-104.934 104.934-104.934 30.213 0 57.502 12.67 76.67 33.137 23.715-4.548 46.456-13.32 66.599-25.34-7.798 24.366-24.366 44.833-46.132 57.827 21.117-2.273 41.584-8.122 60.426-16.243-14.292 20.791-32.161 39.308-52.628 54.253z"/></svg> Twitter</button>
+            <button class="admin-btn" onclick="window.open('https://github.com/petroworks','_blank')"><svg viewBox="0 0 496 512" xmlns="http://www.w3.org/2000/svg" style="width:1em;height:1em;fill:currentColor;vertical-align:middle;flex-shrink:0"><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 389.9 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg> GitHub</button>
+            <button class="admin-btn" onclick="window.open('https://youtube.com/@petroworks','_blank')"><svg viewBox="0 0 576 512" xmlns="http://www.w3.org/2000/svg" style="width:1em;height:1em;fill:currentColor;vertical-align:middle;flex-shrink:0"><path d="M549.655 124.083c-6.281-23.65-24.787-42.276-48.284-48.597C458.781 64 288 64 288 64S117.22 64 74.629 75.486c-23.497 6.322-42.003 24.947-48.284 48.597-11.412 42.867-11.412 132.305-11.412 132.305s0 89.438 11.412 132.305c6.281 23.65 24.787 41.5 48.284 47.821C117.22 448 288 448 288 448s170.78 0 213.371-11.486c23.497-6.321 42.003-24.171 48.284-47.821 11.412-42.867 11.412-132.305 11.412-132.305s0-89.438-11.412-132.305zm-317.51 213.508V175.185l142.739 81.205-142.739 81.201z"/></svg> YouTube</button>
+        </div>
+    </div>
+
+    <script>
+        // CURSOR
+        const c = document.createElement('div'); c.style.cssText='position:fixed;width:40px;height:40px;border:2px solid #6c5ce7;border-radius:50%;pointer-events:none;z-index:9999;transition:transform 0.15s,opacity 0.3s;transform:translate(-50%,-50%);opacity:0;mix-blend-mode:difference'; document.body.appendChild(c);
+        const d = document.createElement('div'); d.style.cssText='position:fixed;width:6px;height:6px;background:#6c5ce7;border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);opacity:0'; document.body.appendChild(d);
+        document.addEventListener('mousemove',e=>{c.style.opacity='1';d.style.opacity='1';c.style.transform=`translate(${e.clientX}px,${e.clientY}px) translate(-50%,-50%)`;d.style.transform=`translate(${e.clientX}px,${e.clientY}px) translate(-50%,-50%)`});
+        document.addEventListener('mouseleave',()=>{c.style.opacity='0';d.style.opacity='0'});
+        document.querySelectorAll('a,button,.btn,.service-card,.project-card,.stat-card,.avis-card').forEach(el=>{el.addEventListener('mouseenter',()=>c.style.transform=c.style.transform.replace(')','')+' scale(1.5)');el.addEventListener('mouseleave',()=>c.style.transform=c.style.transform.replace(' scale(1.5)',''))});
+        if('ontouchstart'in window){c.style.display='none';d.style.display='none'}
+
+        // PARTICULES
+        const cv=document.getElementById('particles-canvas'),cx=cv.getContext('2d'); let ps=[];
+        function rs(){cv.width=window.innerWidth;cv.height=window.innerHeight} rs(); window.addEventListener('resize',rs);
+        class Pt{constructor(){this.rs()}rs(){this.x=Math.random()*cv.width;this.y=Math.random()*cv.height;this.s=Math.random()*2+0.5;this.vx=(Math.random()-0.5)*0.5;this.vy=(Math.random()-0.5)*0.5;this.o=Math.random()*0.5+0.1}up(){this.x+=this.vx;this.y+=this.vy;if(this.x<0||this.x>cv.width)this.vx*=-1;if(this.y<0||this.y>cv.height)this.vy*=-1}dr(){cx.beginPath();cx.arc(this.x,this.y,this.s,0,Math.PI*2);cx.fillStyle=`rgba(162,155,254,${this.o})`;cx.fill()}}
+        function ip(){ps=[];const n=Math.min(Math.floor(cv.width*cv.height/12000),80);for(let i=0;i<n;i++)ps.push(new Pt())} ip();
+        function cn(){for(let a=0;a<ps.length;a++)for(let b=a+1;b<ps.length;b++){const dx=ps[a].x-ps[b].x,dy=ps[a].y-ps[b].y,dist=Math.sqrt(dx*dx+dy*dy);if(dist<150){cx.beginPath();cx.moveTo(ps[a].x,ps[a].y);cx.lineTo(ps[b].x,ps[b].y);cx.strokeStyle=`rgba(162,155,254,${0.06*(1-dist/150)})`;cx.lineWidth=0.5;cx.stroke()}}}
+        function an(){cx.clearRect(0,0,cv.width,cv.height);ps.forEach(p=>{p.up();p.dr()});cn();requestAnimationFrame(an)} an();
+
+        // NAVBAR
+        const nb=document.getElementById('navbar');
+        window.addEventListener('scroll',()=>nb.classList.toggle('scrolled',window.scrollY>60));
+        const nt=document.getElementById('navToggle'),nl=document.getElementById('navLinks');
+        nt.addEventListener('click',()=>{nt.classList.toggle('active');nl.classList.toggle('active')});
+        function closeNav(){nt.classList.remove('active');nl.classList.remove('active')}
+
+        // SCROLL REVEAL
+        const ob=new IntersectionObserver((entries)=>{entries.forEach(entry=>{if(entry.isIntersecting){const d=parseInt(entry.target.dataset.delay)||0;setTimeout(()=>entry.target.classList.add('visible'),d);ob.unobserve(entry.target)}})},{threshold:0.1});
+        document.querySelectorAll('.service-card,.stat-card,.project-card,.avis-card').forEach(el=>ob.observe(el));
+
+        // DATA
+        let projectsData=[
+            {cat:'Roblox',title:'CityLife RP',desc:'Jeu de rôle en ville avec systèmes.',emoji:'🎮'},
+            {cat:'Bot Discord',title:'NovaGuard',desc:'Bot de modération complet.',emoji:'🤖'},
+            {cat:'Optimisation PC',title:'Rig Optim\' Pro',desc:'Config PC gaming complète.',emoji:'⚡'}
+        ];
+        let avisData=[
+            {name:'Alex',role:'Client Roblox',text:'Super travail, jeu ultra fluide !',stars:5},
+            {name:'Lucas',role:'Client Discord',text:'Bot parfait et équipe réactive.',stars:5},
+            {name:'Maxime',role:'Client PC',text:'Gain de performances incroyable !',stars:5}
+        ];
+
+        function save(){localStorage.setItem('pw_projects',JSON.stringify(projectsData));localStorage.setItem('pw_avis',JSON.stringify(avisData))}
+        function load(){try{const p=localStorage.getItem('pw_projects'),a=localStorage.getItem('pw_avis');if(p)projectsData=JSON.parse(p);if(a)avisData=JSON.parse(a)}catch(e){}}
+        load();
+
+        function renderProjects(){
+            const g=document.getElementById('projectsGrid');
+            g.innerHTML=projectsData.map((p,i)=>`<div class="project-card" data-delay="${i*100}"><div class="project-image" style="background:linear-gradient(135deg,#1a1a2e,#16213e);font-size:48px;">${p.emoji||'📁'}</div><div class="project-info"><span class="project-cat">${p.cat}</span><h3>${p.title}</h3><p>${p.desc}</p></div></div>`).join('');
+            document.querySelectorAll('.project-card').forEach(el=>ob.observe(el)); upStats()
+        }
+
+        function renderAvis(){
+            const g=document.getElementById('avisGrid');
+            g.innerHTML=avisData.map((a,i)=>`<div class="avis-card" data-delay="${i*100}"><div class="avis-stars">${'★'.repeat(a.stars)}${'☆'.repeat(5-a.stars)}</div><p>"${a.text}"</p><div class="avis-author"><div class="avis-avatar">${a.name.charAt(0)}</div><div><div class="avis-name">${a.name}</div><div class="avis-role">${a.role||'Client'}</div></div></div></div>`).join('');
+            document.querySelectorAll('.avis-card').forEach(el=>ob.observe(el)); upStats()
+        }
+
+        function upStats(){
+            document.getElementById('statProjets').textContent=projectsData.length+'+';
+            document.getElementById('adminStatProjets').textContent=projectsData.length;
+            document.getElementById('adminStatAvis').textContent=avisData.length
+        }
+
+        function renderAdminProjects(){
+            const l=document.getElementById('adminProjectList');
+            l.innerHTML=projectsData.map((p,i)=>`<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;"><input type="text" value="${p.title}" id="ap_title_${i}" style="flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:8px 10px;color:var(--text);font-size:13px;outline:none;"><input type="text" value="${p.cat}" id="ap_cat_${i}" style="width:80px;background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:8px 10px;color:var(--text);font-size:12px;outline:none;"><button onclick="editProject(${i})" style="background:var(--accent);border:none;border-radius:6px;color:#fff;padding:8px 10px;cursor:pointer;font-size:12px;"><svg viewBox="0 0 448 512" xmlns="http://www.w3.org/2000/svg" style="width:1em;height:1em;fill:currentColor;vertical-align:middle;flex-shrink:0"><path d="M64 32C28.7 32 0 60.7 0 96V416c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V173.3c0-17-6.7-33.3-18.7-45.3L352 50.7C340 38.7 323.7 32 306.7 32H64zm0 96c0-17.7 14.3-32 32-32H288c17.7 0 32 14.3 32 32v64c0 17.7-14.3 32-32 32H96c-17.7 0-32-14.3-32-32V128zM224 288a64 64 0 1 1 0 128 64 64 0 0 1 0-128z"/></svg></button><button onclick="deleteProject(${i})" style="background:var(--danger);border:none;border-radius:6px;color:#fff;padding:8px 10px;cursor:pointer;font-size:12px;"><svg viewBox="0 0 448 512" xmlns="http://www.w3.org/2000/svg" style="width:1em;height:1em;fill:currentColor;vertical-align:middle;flex-shrink:0"><path d="M135.2 17.7L128 32H32C14.3 32 0 46.3 0 64S14.3 96 32 96H416c17.7 0 32-14.3 32-32s-14.3-32-32-32H320l-7.2-14.3C307.4 6.8 296.3 0 284.2 0H163.8c-12.1 0-23.2 6.8-28.6 17.7zM416 128H32L53.2 467c1.6 25.3 22.6 45 47.9 45H346.9c25.3 0 46.3-19.7 47.9-45L416 128z"/></svg></button></div>`).join('')
+        }
+
+        function renderAdminAvis(){
+            const l=document.getElementById('adminAvisList');
+            l.innerHTML=avisData.length===0?'<p style="font-size:13px;color:var(--text2);">Aucun avis.</p>':avisData.map((a,i)=>`<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;"><input type="text" value="${a.name}" id="av_name_${i}" style="flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:8px 10px;color:var(--text);font-size:13px;outline:none;"><input type="number" value="${a.stars}" id="av_stars_${i}" min="1" max="5" style="width:50px;background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:8px 10px;color:var(--text);font-size:13px;outline:none;"><button onclick="editAvis(${i})" style="background:var(--accent);border:none;border-radius:6px;color:#fff;padding:8px 10px;cursor:pointer;font-size:12px;"><svg viewBox="0 0 448 512" xmlns="http://www.w3.org/2000/svg" style="width:1em;height:1em;fill:currentColor;vertical-align:middle;flex-shrink:0"><path d="M64 32C28.7 32 0 60.7 0 96V416c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V173.3c0-17-6.7-33.3-18.7-45.3L352 50.7C340 38.7 323.7 32 306.7 32H64zm0 96c0-17.7 14.3-32 32-32H288c17.7 0 32 14.3 32 32v64c0 17.7-14.3 32-32 32H96c-17.7 0-32-14.3-32-32V128zM224 288a64 64 0 1 1 0 128 64 64 0 0 1 0-128z"/></svg></button><button onclick="deleteAvis(${i})" style="background:var(--danger);border:none;border-radius:6px;color:#fff;padding:8px 10px;cursor:pointer;font-size:12px;"><svg viewBox="0 0 448 512" xmlns="http://www.w3.org/2000/svg" style="width:1em;height:1em;fill:currentColor;vertical-align:middle;flex-shrink:0"><path d="M135.2 17.7L128 32H32C14.3 32 0 46.3 0 64S14.3 96 32 96H416c17.7 0 32-14.3 32-32s-14.3-32-32-32H320l-7.2-14.3C307.4 6.8 296.3 0 284.2 0H163.8c-12.1 0-23.2 6.8-28.6 17.7zM416 128H32L53.2 467c1.6 25.3 22.6 45 47.9 45H346.9c25.3 0 46.3-19.7 47.9-45L416 128z"/></svg></button></div>`).join('')
+        }
+
+        function editProject(i){projectsData[i].title=document.getElementById(`ap_title_${i}`).value;projectsData[i].cat=document.getElementById(`ap_cat_${i}`).value;save();renderProjects();renderAdminProjects()}
+        function deleteProject(i){if(!confirm('Supprimer ?'))return;projectsData.splice(i,1);save();renderProjects();renderAdminProjects()}
+        function addProject(){const t=prompt('Nom :');if(!t)return;const c=prompt('Catégorie :')||'Projet';const d=prompt('Description :')||'Notre projet.';const e=prompt('Emoji :')||'📁';projectsData.push({cat:c,title:t,desc:d,emoji:e});save();renderProjects();renderAdminProjects()}
+        function editAvis(i){avisData[i].name=document.getElementById(`av_name_${i}`).value;const s=parseInt(document.getElementById(`av_stars_${i}`).value)||5;avisData[i].stars=Math.min(5,Math.max(1,s));save();renderAvis();renderAdminAvis()}
+        function deleteAvis(i){if(!confirm('Supprimer ?'))return;avisData.splice(i,1);save();renderAvis();renderAdminAvis()}
+        function addAvis(){const n=prompt('Nom :');if(!n)return;const t=prompt('Avis :')||'Super !';const s=parseInt(prompt('Étoiles 1-5 :'))||5;const r=prompt('Rôle :')||'Client';avisData.push({name:n,role:r,text:t,stars:Math.min(5,Math.max(1,s))});save();renderAvis();renderAdminAvis()}
+
+        // FORMULAIRE AVIS VISITEUR
+        let selStars=5;
+        const starEls=document.querySelectorAll('#starRating span');
+        starEls.forEach(el=>{
+            el.addEventListener('click',function(){selStars=parseInt(this.dataset.star);starEls.forEach(s=>s.classList.toggle('active',parseInt(s.dataset.star)<=selStars))});
+            el.addEventListener('mouseenter',function(){const v=parseInt(this.dataset.star);starEls.forEach(s=>s.classList.toggle('active',parseInt(s.dataset.star)<=v))});
+            el.addEventListener('mouseleave',function(){starEls.forEach(s=>s.classList.toggle('active',parseInt(s.dataset.star)<=selStars))})
+        });
+
+        document.getElementById('avisForm').addEventListener('submit',function(e){
+            e.preventDefault();
+            const n=document.getElementById('avisName').value.trim(),t=document.getElementById('avisText').value.trim(),r=document.getElementById('avisRole').value.trim()||'Client';
+            if(!n||!t){alert('Remplissez votre nom et votre avis.');return}
+            avisData.unshift({name:n,role:r,text:t,stars:selStars});save();renderAvis();renderAdminAvis();
+            this.reset();selStars=5;starEls.forEach(s=>s.classList.toggle('active',parseInt(s.dataset.star)<=5));
+            alert('Merci pour votre avis !')
+        });
+
+        // STATS
+        const statIds = [
+            {val:'statProjets', lab:null, adminVal:'sStat1Val', adminLab:'sStat1Lab'},
+            {val:'statSatisfaits', lab:'statSatisfaitsLabel', adminVal:'sStat2Val', adminLab:'sStat2Lab'},
+            {val:'statAnnees', lab:'statAnneesLabel', adminVal:'sStat3Val', adminLab:'sStat3Lab'},
+            {val:'statSupport', lab:'statSupportLabel', adminVal:'sStat4Val', adminLab:'sStat4Lab'}
+        ];
+        function loadStats() {
+            const saved = JSON.parse(localStorage.getItem('pw_stats') || 'null');
+            if (!saved) return;
+            saved.forEach((s, i) => {
+                const el = document.getElementById(statIds[i].val);
+                if (el) el.textContent = s.val;
+                if (statIds[i].lab) {
+                    const lel = document.getElementById(statIds[i].lab);
+                    if (lel) lel.textContent = s.lab;
+                }
+            });
+        }
+        function fillStatsAdmin() {
+            const saved = JSON.parse(localStorage.getItem('pw_stats') || 'null');
+            statIds.forEach((s, i) => {
+                const valEl = document.getElementById(s.adminVal);
+                const labEl = document.getElementById(s.adminLab);
+                if (saved && saved[i]) {
+                    if (valEl) valEl.value = saved[i].val;
+                    if (labEl) labEl.value = saved[i].lab;
+                } else {
+                    // Fill with current page values as placeholders
+                    const pageEl = document.getElementById(s.val);
+                    if (valEl && pageEl) valEl.value = pageEl.textContent;
+                    if (labEl && s.lab) {
+                        const pageLabEl = document.getElementById(s.lab);
+                        if (pageLabEl) labEl.value = pageLabEl.textContent;
+                    }
+                }
+            });
+        }
+        function saveStats() {
+            const data = statIds.map(s => ({
+                val: document.getElementById(s.adminVal).value || '',
+                lab: document.getElementById(s.adminLab).value || ''
+            }));
+            localStorage.setItem('pw_stats', JSON.stringify(data));
+            // Apply immediately
+            data.forEach((d, i) => {
+                const el = document.getElementById(statIds[i].val);
+                if (el && d.val) el.textContent = d.val;
+                if (statIds[i].lab && d.lab) {
+                    const lel = document.getElementById(statIds[i].lab);
+                    if (lel) lel.textContent = d.lab;
+                }
+            });
+            alert('✅ Stats mises à jour !');
+        }
+        loadStats();
+
+        // DISCORD LINK
+        function applyDiscord(url) {
+            if (!url) return;
+            document.querySelectorAll('a[data-discord]').forEach(a => a.href = url);
+        }
+        function saveDiscord() {
+            const url = document.getElementById('discordInput').value.trim();
+            if (!url) { alert('Entre un lien Discord valide.'); return; }
+            localStorage.setItem('pw_discord', url);
+            applyDiscord(url);
+            alert('✅ Lien Discord mis à jour !');
+        }
+        // Restore Discord on load
+        const savedDiscord = localStorage.getItem('pw_discord');
+        if (savedDiscord) {
+            applyDiscord(savedDiscord);
+            document.getElementById('discordInput').value = savedDiscord;
+        }
+        // Set discordInput value when admin opens
+        document.getElementById('adminTrigger').addEventListener('click', () => {
+            const d = localStorage.getItem('pw_discord');
+            if (d) document.getElementById('discordInput').value = d;
+        });
+
+        // UPLOAD LOGO
+        document.getElementById('logoUpload').addEventListener('change',function(e){
+            const f=e.target.files[0];if(!f)return;
+            const r=new FileReader();
+            r.onload=function(ev){const d=ev.target.result;localStorage.setItem('pw_logo',d);applyLogo(d)};
+            r.readAsDataURL(f)
+        });
+
+        function applyLogo(d){
+            const pi=document.getElementById('logoPreviewImg'),pu=document.getElementById('logoUploadPreview');
+            if(pi)pi.src=d;if(pu)pu.style.display='flex';
+        }
+
+        // MAINTENANCE
+        let isM=false;
+        function toggleMaintenance(){isM=!isM;document.getElementById('maintenanceOverlay').classList.toggle('active',isM);document.getElementById('maintenanceBtnText').textContent=isM?'🟢 Rouvrir':'🔴 Fermer le site'}
+
+        // ADMIN PANEL - 10 clics
+        const ao=document.getElementById('adminOverlay'),ap=document.getElementById('adminPanel'),ac=document.getElementById('adminClose');
+        let cc=0,ct=null;
+        document.getElementById('adminTrigger').addEventListener('click',(e)=>{
+            cc++;if(ct)clearTimeout(ct);ct=setTimeout(()=>{cc=0},2000);
+            if(cc>=10){cc=0;ao.classList.add('active');ap.classList.add('active');document.body.style.overflow='hidden';renderAdminProjects();renderAdminAvis();upStats();fillStatsAdmin()}
+        });
+        function closeAdmin(){ao.classList.remove('active');ap.classList.remove('active');document.body.style.overflow=''}
+        ac.addEventListener('click',closeAdmin);ao.addEventListener('click',closeAdmin);
+
+        // SMOOTH SCROLL
+        document.querySelectorAll('a[href^="#"]').forEach(a=>{
+            a.addEventListener('click',function(e){const h=this.getAttribute('href');if(h==='#')return;e.preventDefault();const t=document.querySelector(h);if(t)window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-80,behavior:'smooth'})})
+        });
+
+        // RESTORE LOGO
+        const savedLogo=localStorage.getItem('pw_logo');
+        if(savedLogo)applyLogo(savedLogo);
+
+        // INIT
+        renderProjects();renderAvis();
+        console.log('%c🚀 Petro Works','font-size:24px;font-weight:900;color:#6c5ce7');
+        console.log('%c🔒 Admin: 10x clique sur PW','font-size:14px;color:#fd79a8');
+    </script>
+</body>
+</html>
